@@ -134,10 +134,17 @@ fun SettingsSheet(
                     .fillMaxWidth()
                     .padding(bottom = 16.dp),
             ) {
+                val inviteDesc = if (preferences.inviteUsername.isNotBlank()) {
+                    HomeTofySection.formatDisplayPath(
+                        HomeTofySection.buildInviteUrl(preferences.inviteUsername),
+                    )
+                } else {
+                    stringResource(id = R.string.settings_invite_desc)
+                }
                 SettingsActionRow(
                     icon = Icons.Rounded.QrCode2,
                     title = stringResource(id = R.string.settings_invite_title),
-                    description = stringResource(id = R.string.settings_invite_desc),
+                    description = inviteDesc,
                     tint = accent,
                     onClick = onOpenInviteQr,
                     testTag = "settings_invite_qr_row",

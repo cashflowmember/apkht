@@ -19,12 +19,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -36,6 +41,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -53,10 +59,13 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -66,32 +75,64 @@ import com.example.ui.qr.QrInviteGenerator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+private enum class QrDestination {
+    INVITE,
+    HOME,
+    LIVE,
+    WATCH,
+    SOCIAL,
+    CURRENT,
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InviteQrSheet(
-    currentSection: HomeTofySection,
     currentPageUrl: String,
+    inviteUsername: String,
+    suggestedUsername: String = "",
+    onInviteUsernameChange: (String) -> Unit,
     onDismiss: () -> Unit,
     onCopyLink: (String) -> Unit,
     onShareLink: (String) -> Unit,
     onShareQrImage: (String) -> Unit,
 ) {
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val accent = MaterialTheme.colorScheme.primary
     val accentArgb = accent.toArgb()
 
-    // Offer official destinations + current page if different from the 4 root URLs
+    var usernameInput by remember { mutableStateOf(inviteUsername) }
+    var userEdited by remember { mutableStateOf(false) }
+    var selectedDestination by remember { mutableStateOf(QrDestination.INVITE) }
+
+    LaunchedEffect(inviteUsername) {
+        if (!userEdited && inviteUsername.isNotEmpty() && usernameInput != inviteUsername) {
+            usernameInput = inviteUsername
+        }
+    }
+
     val isCustomCurrentPage = remember(currentPageUrl) {
         val norm = currentPageUrl.trimEnd('/')
         HomeTofySection.isHomeTofyHost(currentPageUrl) &&
-            HomeTofySection.entries.none { it.baseUrl.trimEnd('/') == norm }
+            HomeTofySection.entries.none { it.baseUrl.trimEnd('/') == norm } &&
+            !norm.contains("/invite/", ignoreCase = true)
     }
 
-    var selectedUrl by remember(currentSection, currentPageUrl) {
-        mutableStateOf(
-            if (isCustomCurrentPage) currentPageUrl else currentSection.baseUrl,
-        )
+    val sanitizedUser = remember(usernameInput) {
+        HomeTofySection.sanitizeInviteUsername(usernameInput)
+    }
+    val inviteUrl = remember(sanitizedUser) {
+        HomeTofySection.buildInviteUrl(sanitizedUser)
+    }
+
+    val selectedUrl = when (selectedDestination) {
+        QrDestination.INVITE -> inviteUrl
+        QrDestination.HOME -> HomeTofySection.HOME.baseUrl
+        QrDestination.LIVE -> HomeTofySection.LIVE.baseUrl
+        QrDestination.WATCH -> HomeTofySection.WATCH.baseUrl
+        QrDestination.SOCIAL -> HomeTofySection.SOCIAL.baseUrl
+        QrDestination.CURRENT -> if (isCustomCurrentPage) currentPageUrl else inviteUrl
     }
 
     var qrBitmap by remember { mutableStateOf<Bitmap?>(null) }
@@ -164,20 +205,30 @@ fun InviteQrSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 4.dp, bottom = 14.dp),
+                    .padding(top = 4.dp, bottom = 12.dp),
             )
 
-            // Destination selector chips
+            // Destination selector chips (Invitación personal first!)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                FilterChip(
+                    selected = selectedDestination == QrDestination.INVITE,
+                    onClick = { selectedDestination = QrDestination.INVITE },
+                    label = { Text(stringResource(id = R.string.qr_chip_invite)) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = accent.copy(alpha = 0.2f),
+                        selectedLabelColor = accent,
+                    ),
+                    modifier = Modifier.testTag("qr_chip_invite"),
+                )
                 if (isCustomCurrentPage) {
                     FilterChip(
-                        selected = selectedUrl == currentPageUrl,
-                        onClick = { selectedUrl = currentPageUrl },
+                        selected = selectedDestination == QrDestination.CURRENT,
+                        onClick = { selectedDestination = QrDestination.CURRENT },
                         label = { Text(stringResource(id = R.string.qr_chip_current)) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = accent.copy(alpha = 0.2f),
@@ -186,11 +237,15 @@ fun InviteQrSheet(
                         modifier = Modifier.testTag("qr_chip_current"),
                     )
                 }
-                HomeTofySection.entries.forEach { section ->
-                    val selected = selectedUrl.trimEnd('/') == section.baseUrl.trimEnd('/')
+                listOf(
+                    QrDestination.HOME to HomeTofySection.HOME,
+                    QrDestination.LIVE to HomeTofySection.LIVE,
+                    QrDestination.WATCH to HomeTofySection.WATCH,
+                    QrDestination.SOCIAL to HomeTofySection.SOCIAL,
+                ).forEach { (dest, section) ->
                     FilterChip(
-                        selected = selected,
-                        onClick = { selectedUrl = section.baseUrl },
+                        selected = selectedDestination == dest,
+                        onClick = { selectedDestination = dest },
                         label = { Text(stringResource(id = section.labelRes)) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = accent.copy(alpha = 0.2f),
@@ -198,6 +253,137 @@ fun InviteQrSheet(
                         ),
                         modifier = Modifier.testTag("qr_chip_${section.id}"),
                     )
+                }
+            }
+
+            if (selectedDestination == QrDestination.INVITE) {
+                if (sanitizedUser.isEmpty()) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = accent.copy(alpha = 0.12f),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(
+                                width = 1.dp,
+                                color = accent.copy(alpha = 0.3f),
+                                shape = RoundedCornerShape(12.dp),
+                            ),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Person,
+                                contentDescription = null,
+                                tint = accent,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Text(
+                                text = stringResource(id = R.string.qr_username_required_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                OutlinedTextField(
+                    value = usernameInput,
+                    onValueChange = { raw ->
+                        userEdited = true
+                        val noControl = raw.replace(Regex("""[\r\n\t]"""), "").take(80)
+                        usernameInput = noControl
+                        onInviteUsernameChange(HomeTofySection.sanitizeInviteUsername(noControl))
+                    },
+                    label = { Text(stringResource(id = R.string.qr_username_label)) },
+                    placeholder = { Text(stringResource(id = R.string.qr_username_placeholder)) },
+                    prefix = {
+                        Text(
+                            text = stringResource(id = R.string.qr_username_prefix),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Rounded.Person,
+                            contentDescription = null,
+                            tint = accent,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    },
+                    trailingIcon = {
+                        if (usernameInput.isNotEmpty()) {
+                            IconButton(
+                                onClick = {
+                                    userEdited = true
+                                    usernameInput = ""
+                                    onInviteUsernameChange("")
+                                },
+                                modifier = Modifier.testTag("clear_invite_username_button"),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = stringResource(id = R.string.cd_clear_username),
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
+                    },
+                    supportingText = {
+                        Text(stringResource(id = R.string.qr_username_helper))
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.None,
+                        autoCorrectEnabled = false,
+                        imeAction = ImeAction.Done,
+                    ),
+                    keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("invite_username_input"),
+                )
+                if (suggestedUsername.isNotBlank() && sanitizedUser != suggestedUsername) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        AssistChip(
+                            onClick = {
+                                userEdited = true
+                                usernameInput = suggestedUsername
+                                onInviteUsernameChange(suggestedUsername)
+                            },
+                            label = {
+                                Text(
+                                    text = stringResource(
+                                        id = R.string.qr_username_suggestion_chip,
+                                        suggestedUsername,
+                                    ),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Rounded.Person,
+                                    contentDescription = null,
+                                    tint = accent,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            },
+                            colors = AssistChipDefaults.assistChipColors(
+                                containerColor = accent.copy(alpha = 0.12f),
+                                labelColor = MaterialTheme.colorScheme.onSurface,
+                            ),
+                            modifier = Modifier.testTag("qr_username_suggestion_chip"),
+                        )
+                    }
                 }
             }
 
@@ -300,13 +486,13 @@ fun InviteQrSheet(
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag("qr_display_url"),
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(18.dp))
 
-            // Primary action: Share styled QR image
             Button(
                 onClick = { onShareQrImage(selectedUrl) },
                 enabled = qrBitmap != null,
@@ -335,7 +521,6 @@ fun InviteQrSheet(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Secondary actions: Copy & Share link
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),

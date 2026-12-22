@@ -106,8 +106,49 @@ enum class HomeTofySection(
         fun formatDisplayPath(rawUrl: String): String {
             val uri = runCatching { URI(rawUrl) }.getOrNull() ?: return "hometofy.com"
             val host = uri.host?.removePrefix("www.") ?: "hometofy.com"
-            val path = uri.path.orEmpty().trimEnd('/')
-            return if (path.isEmpty()) host else "$host$path"
+            val rawPath = uri.rawPath.orEmpty().trimEnd('/')
+            val decodedPath = if (rawPath.isEmpty()) {
+                ""
+            } else {
+                runCatching {
+                    java.net.URLDecoder.decode(rawPath.replace("+", "%2B"), "UTF-8")
+                }.getOrDefault(rawPath)
+            }
+            return if (decodedPath.isEmpty()) host else "$host$decodedPath"
+        }
+
+        fun sanitizeInviteUsername(raw: String): String {
+            var cleaned = raw.replace(Regex("""[\r\n\t]"""), "").trim()
+            val invitePrefixRegex = Regex(
+                """^https?://(www\.)?hometofy\.com/invite/""",
+                RegexOption.IGNORE_CASE,
+            )
+            cleaned = cleaned.replace(invitePrefixRegex, "")
+            cleaned = cleaned.trim().removePrefix("@").trim('/')
+            cleaned = cleaned.substringBefore('?').substringBefore('#').substringBefore('/')
+            // Decode if pasted from an encoded URL, preserving literal '+' characters
+            if (cleaned.contains('%')) {
+                cleaned = runCatching {
+                    java.net.URLDecoder.decode(cleaned.replace("+", "%2B"), "UTF-8")
+                }.getOrDefault(cleaned)
+            }
+            // Keep exact casing and characters as written in HomeTofy (only drop control chars)
+            return cleaned.filter { !it.isISOControl() }.trim().take(40)
+        }
+
+        fun buildInviteUrl(username: String): String {
+            val exact = sanitizeInviteUsername(username)
+            if (exact.isEmpty()) return "https://hometofy.com/"
+            val encodedSegment = buildString {
+                val utf8 = java.net.URLEncoder.encode(exact, "UTF-8")
+                    .replace("+", "%20")
+                    .replace("%2E", ".")
+                    .replace("%5F", "_")
+                    .replace("%2D", "-")
+                    .replace("%7E", "~")
+                append(utf8)
+            }
+            return "https://hometofy.com/invite/$encodedSegment"
         }
     }
 }

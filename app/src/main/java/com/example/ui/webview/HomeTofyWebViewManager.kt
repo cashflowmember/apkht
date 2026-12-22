@@ -166,13 +166,30 @@ private const val EXTRACT_THEME_AND_LINKS_JS = """
       links.push({ title: label, url: href });
     }
 
+    var detectedUsername = '';
+    var userAnchors = document.querySelectorAll('a[href*="/invite/"], header a[href], nav a[href], aside a[href]');
+    for (var u = 0; u < userAnchors.length && !detectedUsername; u++) {
+      var uhref = userAnchors[u].href || '';
+      if (!uhref || (uhref.indexOf('https://hometofy.com') !== 0 && uhref.indexOf('https://www.hometofy.com') !== 0)) continue;
+      var mInv = uhref.match(/\/invite\/([^/?#]{2,64})/);
+      if (mInv) { detectedUsername = mInv[1]; break; }
+      var mAt = uhref.match(/\/@([^/?#]{2,64})/);
+      if (mAt) { detectedUsername = mAt[1]; break; }
+      var mProf = uhref.match(/\/(?:profile|perfil|u|user|usuario)\/([^/?#]{2,64})/);
+      if (mProf && !/^(me|settings|edit|ajustes|config)$/i.test(mProf[1])) {
+        detectedUsername = mProf[1];
+        break;
+      }
+    }
+
     return JSON.stringify({
       bg: bg,
       surface: surface,
       accent: accent,
       text: text,
       themeColor: metaTheme,
-      links: links
+      links: links,
+      detectedUsername: detectedUsername
     });
   } catch (e) {
     return '';
@@ -309,6 +326,7 @@ interface HomeTofyWebCallbacks {
     fun onTabStateUpdate(section: HomeTofySection, transform: (TabWebState) -> TabWebState)
     fun onWebThemeDetected(section: HomeTofySection, palette: WebThemePalette)
     fun onWebLinksDetected(links: List<DiscoveredWebLink>)
+    fun onInviteUsernameDetected(username: String)
     fun onScrollDirectionChanged(hideChrome: Boolean)
     fun onSectionLinkDetected(section: HomeTofySection, url: String)
     fun onExternalUrlRequested(url: String)
@@ -855,6 +873,11 @@ class HomeTofyWebViewHolder(
                     if (discovered.isNotEmpty()) {
                         callbacks.onWebLinksDetected(discovered)
                     }
+                }
+
+                val detectedUser = json.optString("detectedUsername").trim()
+                if (detectedUser.isNotEmpty()) {
+                    callbacks.onInviteUsernameDetected(detectedUser)
                 }
             }
         }

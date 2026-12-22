@@ -87,6 +87,7 @@ import com.example.ui.components.HomeTofyLoadingOverlay
 import com.example.ui.components.HomeTofyNavigationRail
 import com.example.ui.components.HomeTofyTopBar
 import com.example.ui.components.InviteQrSheet
+import com.example.ui.components.InviteUsernamePromptDialog
 import com.example.ui.components.ResetCookiesConfirmDialog
 import com.example.ui.components.SettingsSheet
 import com.example.ui.qr.QrInviteGenerator
@@ -189,6 +190,10 @@ fun HomeTofyApp(
 
                 override fun onWebLinksDetected(links: List<DiscoveredWebLink>) {
                     viewModel.onWebLinksDetected(links)
+                }
+
+                override fun onInviteUsernameDetected(username: String) {
+                    viewModel.onDetectedInviteUsername(username)
                 }
 
                 override fun onScrollDirectionChanged(hideChrome: Boolean) {
@@ -672,8 +677,10 @@ fun HomeTofyApp(
             val qrCta = stringResource(id = R.string.qr_card_cta)
 
             InviteQrSheet(
-                currentSection = uiState.activeSection,
                 currentPageUrl = uiState.activeTabState.currentUrl,
+                inviteUsername = uiState.preferences.inviteUsername,
+                suggestedUsername = uiState.detectedInviteUsernameSuggestion,
+                onInviteUsernameChange = { viewModel.setInviteUsername(it) },
                 onDismiss = { viewModel.setInviteQrSheetVisible(false) },
                 onCopyLink = { url ->
                     copyToClipboard(context, url)
@@ -822,6 +829,32 @@ fun HomeTofyApp(
                         )
                     }
                 },
+            )
+        }
+
+        val canShowPromptDialog = uiState.showInviteUsernamePrompt &&
+            uiState.fullscreenVideo == null &&
+            !uiState.showInviteQrSheet &&
+            !uiState.showSettingsSheet &&
+            !uiState.showBookmarksSheet &&
+            !uiState.showResetCookiesDialog &&
+            (uiState.activeTabState.hasLoadedOnce || uiState.activeTabState.errorMessage != null)
+
+        if (canShowPromptDialog) {
+            InviteUsernamePromptDialog(
+                suggestedUsername = uiState.detectedInviteUsernameSuggestion,
+                onSave = { username ->
+                    viewModel.saveInviteUsernameFromPrompt(username)
+                    val displayUrl = HomeTofySection.formatDisplayPath(
+                        HomeTofySection.buildInviteUrl(username),
+                    )
+                    scope.launch {
+                        snackbarHostState.showSnackbar(
+                            context.getString(R.string.toast_invite_username_saved, displayUrl),
+                        )
+                    }
+                },
+                onDismiss = { viewModel.dismissInviteUsernamePrompt() },
             )
         }
     }

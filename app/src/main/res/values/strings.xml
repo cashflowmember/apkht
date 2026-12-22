@@ -144,7 +144,14 @@
     <string name="cd_qr_code">Código QR para abrir %1$s</string>
     <string name="qr_sheet_title">Invitar a HomeTofy</string>
     <string name="qr_sheet_subtitle">Escanea el código desde otro teléfono para abrir HomeTofy al instante.</string>
+    <string name="qr_chip_invite">Invitación</string>
     <string name="qr_chip_current">Página actual</string>
+    <string name="qr_username_label">Tu usuario en HomeTofy</string>
+    <string name="qr_username_placeholder">gorka</string>
+    <string name="qr_username_prefix">hometofy.com/invite/</string>
+    <string name="qr_username_helper">Escríbelo tal cual está escrito en HomeTofy (mayúsculas, puntos o guiones exactos).</string>
+    <string name="qr_username_required_hint">Escribe tu nombre exacto de HomeTofy para que el QR apunte a tu enlace personal.</string>
+    <string name="qr_username_suggestion_chip">¿Eres %1$s?</string>
     <string name="qr_card_cta">Escanea para unirte</string>
     <string name="qr_action_share_image">Compartir imagen QR</string>
     <string name="qr_action_copy">Copiar enlace</string>
@@ -154,6 +161,15 @@
     <string name="qr_error_generating">No se pudo generar el código QR.</string>
     <string name="qr_error_sharing">No se pudo compartir la imagen del QR.</string>
     <string name="settings_invite_title">Invitar amigos con QR</string>
-    <string name="settings_invite_desc">Comparte un código escaneable de HomeTofy, Live, Watch o Social</string>
+    <string name="settings_invite_desc">Configura tu usuario para crear tu QR de hometofy.com/invite/usuario</string>
     <string name="hub_invite_qr_button">Invitar con QR</string>
+    <string name="cd_clear_username">Borrar usuario</string>
+
+    <!-- Solicitud de usuario de HomeTofy -->
+    <string name="invite_prompt_title">¿Cuál es tu usuario en HomeTofy?</string>
+    <string name="invite_prompt_message">La app usará este nombre para generar tu enlace y código QR de invitación. Escríbelo tal cual aparece en HomeTofy.</string>
+    <string name="invite_prompt_preview_label">Tu enlace quedará así:</string>
+    <string name="invite_prompt_save">Guardar usuario</string>
+    <string name="invite_prompt_later">Ahora no</string>
+    <string name="toast_invite_username_saved">Enlace listo: %1$s</string>
 </resources>

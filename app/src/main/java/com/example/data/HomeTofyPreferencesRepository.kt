@@ -31,6 +31,8 @@ data class HomeTofyPreferences(
     val notificationsEnabled: Boolean = true,
     val notificationSoundEnabled: Boolean = true,
     val notificationVibrationEnabled: Boolean = true,
+    val inviteUsername: String = "",
+    val inviteUsernamePromptDismissed: Boolean = false,
     val cachedWebPalette: WebThemePalette? = null,
     val bookmarks: List<BookmarkItem> = emptyList(),
 )
@@ -48,6 +50,8 @@ class HomeTofyPreferencesRepository(private val context: Context) {
         val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
         val NOTIFICATION_SOUND = booleanPreferencesKey("notification_sound")
         val NOTIFICATION_VIBRATION = booleanPreferencesKey("notification_vibration")
+        val INVITE_USERNAME = stringPreferencesKey("invite_username")
+        val INVITE_PROMPT_DISMISSED = booleanPreferencesKey("invite_prompt_dismissed")
         val CACHED_PALETTE_JSON = stringPreferencesKey("cached_palette_json")
         val BOOKMARKS_JSON = stringPreferencesKey("bookmarks_json")
     }
@@ -64,6 +68,8 @@ class HomeTofyPreferencesRepository(private val context: Context) {
             notificationsEnabled = prefs[Keys.NOTIFICATIONS_ENABLED] ?: true,
             notificationSoundEnabled = prefs[Keys.NOTIFICATION_SOUND] ?: true,
             notificationVibrationEnabled = prefs[Keys.NOTIFICATION_VIBRATION] ?: true,
+            inviteUsername = prefs[Keys.INVITE_USERNAME].orEmpty(),
+            inviteUsernamePromptDismissed = prefs[Keys.INVITE_PROMPT_DISMISSED] ?: false,
             cachedWebPalette = decodePalette(prefs[Keys.CACHED_PALETTE_JSON]),
             bookmarks = decodeBookmarks(prefs[Keys.BOOKMARKS_JSON]),
         )
@@ -107,6 +113,20 @@ class HomeTofyPreferencesRepository(private val context: Context) {
 
     suspend fun setNotificationVibrationEnabled(enabled: Boolean) {
         context.homeTofyDataStore.edit { it[Keys.NOTIFICATION_VIBRATION] = enabled }
+    }
+
+    suspend fun setInviteUsername(username: String) {
+        val sanitized = HomeTofySection.sanitizeInviteUsername(username)
+        context.homeTofyDataStore.edit {
+            it[Keys.INVITE_USERNAME] = sanitized
+            if (sanitized.isNotEmpty()) {
+                it[Keys.INVITE_PROMPT_DISMISSED] = true
+            }
+        }
+    }
+
+    suspend fun setInviteUsernamePromptDismissed(dismissed: Boolean) {
+        context.homeTofyDataStore.edit { it[Keys.INVITE_PROMPT_DISMISSED] = dismissed }
     }
 
     suspend fun saveCachedWebPalette(palette: WebThemePalette) {

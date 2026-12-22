@@ -40,6 +40,8 @@ data class HomeTofyUiState(
     val notificationBannerDismissed: Boolean = false,
     val showBookmarksSheet: Boolean = false,
     val showInviteQrSheet: Boolean = false,
+    val showInviteUsernamePrompt: Boolean = false,
+    val detectedInviteUsernameSuggestion: String = "",
     val showSettingsSheet: Boolean = false,
     val showResetCookiesDialog: Boolean = false,
     val fullscreenVideo: FullscreenVideoState? = null,
@@ -84,11 +86,14 @@ class HomeTofyViewModel(application: Application) : AndroidViewModel(application
                 } else {
                     current.activeSection
                 }
+                val shouldPromptForUsername = initialPrefs.inviteUsername.isBlank() &&
+                    !initialPrefs.inviteUsernamePromptDismissed
                 current.copy(
                     preferences = initialPrefs,
                     preferencesLoaded = true,
                     activeSection = startSection,
                     initializedSections = setOf(startSection),
+                    showInviteUsernamePrompt = shouldPromptForUsername,
                 )
             }
 
@@ -259,6 +264,32 @@ class HomeTofyViewModel(application: Application) : AndroidViewModel(application
 
     fun setNotificationVibrationEnabled(enabled: Boolean) {
         viewModelScope.launch { preferencesRepository.setNotificationVibrationEnabled(enabled) }
+    }
+
+    fun setInviteUsername(username: String) {
+        viewModelScope.launch { preferencesRepository.setInviteUsername(username) }
+    }
+
+    fun saveInviteUsernameFromPrompt(username: String) {
+        val exact = HomeTofySection.sanitizeInviteUsername(username)
+        if (exact.isEmpty()) return
+        _uiState.update { it.copy(showInviteUsernamePrompt = false) }
+        viewModelScope.launch { preferencesRepository.setInviteUsername(exact) }
+    }
+
+    fun dismissInviteUsernamePrompt() {
+        _uiState.update { it.copy(showInviteUsernamePrompt = false) }
+        viewModelScope.launch { preferencesRepository.setInviteUsernamePromptDismissed(true) }
+    }
+
+    fun onDetectedInviteUsername(username: String) {
+        val exact = HomeTofySection.sanitizeInviteUsername(username)
+        if (exact.length < 2) return
+        _uiState.update { current ->
+            if (current.preferences.inviteUsername.isNotBlank()) return@update current
+            if (current.detectedInviteUsernameSuggestion == exact) return@update current
+            current.copy(detectedInviteUsernameSuggestion = exact)
+        }
     }
 
     fun updateNotificationPermission(granted: Boolean) {
