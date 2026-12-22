@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="hometofy_splash_bg">#FF0D0E12</color>
+    <color name="hometofy_icon_bg">#FF101012</color>
+    <color name="hometofy_indigo">#FF7C5CFF</color>
+    <color name="hometofy_crimson">#FFFF3B6B</color>
+    <color name="hometofy_amber">#FFFF6B35</color>
+    <color name="hometofy_cyan">#FF22D3EE</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

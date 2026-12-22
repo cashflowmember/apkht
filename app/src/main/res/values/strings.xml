@@ -1,0 +1,159 @@
+<resources>
+    <string name="app_name">HomeTofy</string>
+
+    <!-- Secciones / Navegación -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_live">Live</string>
+    <string name="nav_watch">Watch</string>
+    <string name="nav_social">Social</string>
+
+    <string name="section_subtitle_home">Ecosistema HomeTofy</string>
+    <string name="section_subtitle_live">Directos y comunidad</string>
+    <string name="section_subtitle_watch">Vídeos y Shorts</string>
+    <string name="section_subtitle_social">Muro y publicaciones</string>
+
+    <!-- Descripciones y acciones -->
+    <string name="cd_brand_logo">Logo de HomeTofy</string>
+    <string name="cd_back">Atrás</string>
+    <string name="cd_forward">Adelante</string>
+    <string name="cd_refresh">Recargar página</string>
+    <string name="cd_bookmark_add">Guardar página</string>
+    <string name="cd_bookmark_remove">Quitar de guardados</string>
+    <string name="cd_bookmarks">Accesos y guardados</string>
+    <string name="cd_more_options">Más opciones</string>
+    <string name="cd_share">Compartir enlace</string>
+    <string name="cd_open_browser">Abrir en navegador</string>
+    <string name="cd_copy_link">Copiar enlace</string>
+    <string name="cd_settings">Ajustes</string>
+    <string name="cd_close">Cerrar</string>
+    <string name="cd_delete_bookmark">Eliminar guardado</string>
+    <string name="cd_hero_art">Arte de HomeTofy</string>
+    <string name="cd_offline_art">Ilustración sin conexión</string>
+    <string name="cd_empty_bookmarks_art">Sin guardados</string>
+    <string name="cd_open_url">Abrir enlace</string>
+
+    <!-- Menú -->
+    <string name="menu_bookmarks">Accesos y guardados</string>
+    <string name="menu_share">Compartir página</string>
+    <string name="menu_copy_link">Copiar enlace</string>
+    <string name="menu_open_browser">Abrir en navegador</string>
+    <string name="menu_desktop_mode">Versión de escritorio</string>
+    <string name="menu_sync_colors">Colores de la web</string>
+    <string name="menu_settings">Ajustes de la app</string>
+
+    <!-- Carga y errores -->
+    <string name="loading_section">Abriendo %1$s…</string>
+    <string name="loading_hint">Sincronizando con hometofy.com</string>
+    <string name="error_title">No se pudo conectar</string>
+    <string name="error_message">Revisa tu conexión a internet e inténtalo de nuevo para seguir en HomeTofy.</string>
+    <string name="error_code_label">Código: %1$s</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="action_open_browser">Abrir en navegador</string>
+
+    <!-- Hoja de accesos y guardados -->
+    <string name="bookmarks_title">HomeTofy Hub</string>
+    <string name="bookmarks_official_header">Espacios principales</string>
+    <string name="bookmarks_web_links_header">Secciones detectadas en la web</string>
+    <string name="bookmarks_saved_header">Tus guardados</string>
+    <string name="bookmarks_save_current">Guardar página actual</string>
+    <string name="bookmarks_already_saved">Página ya guardada</string>
+    <string name="bookmarks_empty_title">Aún no tienes guardados</string>
+    <string name="bookmarks_empty_message">Pulsa el icono de marcador en cualquier canal, vídeo o publicación para volver rápido desde aquí.</string>
+
+    <!-- Ajustes -->
+    <string name="settings_title">Ajustes de HomeTofy</string>
+    <string name="settings_theme_sync_section">Integración con la web</string>
+    <string name="settings_sync_colors_title">Colores como la web</string>
+    <string name="settings_sync_colors_desc">Adapta automáticamente barras, botones e iconos a los colores reales de hometofy.com</string>
+    <string name="settings_auto_hide_title">Ocultar barra al desplazarte</string>
+    <string name="settings_auto_hide_desc">Da más pantalla a directos, vídeos y publicaciones</string>
+    <string name="settings_color_detected_label">Paleta activa detectada</string>
+    <string name="settings_appearance">Tema base</string>
+    <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_system">Sistema</string>
+    <string name="settings_start_section">Abrir siempre en</string>
+    <string name="settings_playback_section">Visualización</string>
+    <string name="settings_keep_awake_title">Mantener pantalla encendida</string>
+    <string name="settings_keep_awake_desc">Evita que se apague en Live y Watch</string>
+    <string name="settings_desktop_title">Versión de escritorio</string>
+    <string name="settings_desktop_desc">Útil para Studio, alertas y herramientas</string>
+    <string name="settings_compact_bar_title">Barra superior compacta</string>
+    <string name="settings_compact_bar_desc">Reduce la altura del encabezado nativo</string>
+    <string name="settings_storage_section">Datos y sesión</string>
+    <string name="settings_clear_cache_title">Limpiar caché</string>
+    <string name="settings_clear_cache_desc">Libera archivos temporales sin cerrar sesión</string>
+    <string name="settings_sign_out_title">Reiniciar sesión y cookies</string>
+    <string name="settings_sign_out_desc">Cierra sesión de HomeTofy y Discord en la app</string>
+    <string name="settings_footer_info">HomeTofy · hometofy.com</string>
+
+    <!-- Diálogos y mensajes -->
+    <string name="dialog_reset_title">¿Reiniciar sesión?</string>
+    <string name="dialog_reset_message">Se borrarán las cookies guardadas en HomeTofy y tendrás que volver a iniciar sesión.</string>
+    <string name="dialog_cancel">Cancelar</string>
+    <string name="dialog_confirm_reset">Reiniciar</string>
+    <string name="toast_link_copied">Enlace copiado</string>
+    <string name="toast_bookmark_added">Guardado en HomeTofy Hub</string>
+    <string name="toast_bookmark_removed">Eliminado de guardados</string>
+    <string name="toast_cache_cleared">Caché limpiada</string>
+    <string name="toast_session_reset">Sesión reiniciada</string>
+    <string name="toast_desktop_on">Versión de escritorio activada</string>
+    <string name="toast_desktop_off">Versión móvil activada</string>
+    <string name="toast_sync_on">Colores sincronizados con la web</string>
+    <string name="toast_sync_off">Usando tema base de la app</string>
+    <string name="share_chooser_title">Compartir enlace de HomeTofy</string>
+    <string name="toast_no_app">No hay ninguna app disponible para abrir este enlace</string>
+
+    <!-- Notificaciones -->
+    <string name="notification_channel_name">Alertas de HomeTofy</string>
+    <string name="notification_channel_sound_only">Alertas de HomeTofy (solo sonido)</string>
+    <string name="notification_channel_vibrate_only">Alertas de HomeTofy (vibración)</string>
+    <string name="notification_channel_silent">Alertas de HomeTofy (silenciosas)</string>
+    <string name="notification_channel_desc">Notificaciones de directos, vídeos, menciones y actividad en tu cuenta de HomeTofy</string>
+    <string name="notification_default_body">Tienes nueva actividad en HomeTofy.</string>
+    <string name="notification_unread_title">Nueva notificación en HomeTofy</string>
+    <string name="notification_unread_body_one">Tienes 1 nueva notificación sin leer en tu cuenta.</string>
+    <string name="notification_unread_body_many">Tienes %1$d nuevas notificaciones sin leer en tu cuenta.</string>
+    <string name="notification_test_title">HomeTofy · Notificación de prueba</string>
+    <string name="notification_test_body">¡Listo! Las alertas de tu cuenta sonarán desde esta app.</string>
+    <string name="notification_banner_title">Activa las alertas de tu cuenta</string>
+    <string name="notification_banner_desc">Permite notificaciones para que te suenen cuando haya actividad en HomeTofy.</string>
+    <string name="notification_banner_action">Activar</string>
+
+    <string name="settings_notifications_section">Notificaciones</string>
+    <string name="settings_notifications_enabled_title">Alertas de la plataforma</string>
+    <string name="settings_notifications_enabled_desc">Reenvía notificaciones de tu cuenta de HomeTofy al teléfono</string>
+    <string name="settings_notifications_sound_title">Sonido</string>
+    <string name="settings_notifications_sound_desc">Reproduce el tono de notificación del sistema</string>
+    <string name="settings_notifications_vibrate_title">Vibración</string>
+    <string name="settings_notifications_vibrate_desc">Vibra al recibir una alerta</string>
+    <string name="settings_notifications_test_title">Probar sonido y alerta</string>
+    <string name="settings_notifications_test_desc">Envía una notificación real de prueba ahora</string>
+    <string name="settings_notifications_permission_title">Permiso desactivado en Android</string>
+    <string name="settings_notifications_permission_desc">Toca para activar las notificaciones de la app</string>
+    <string name="settings_notifications_note">Las alertas suenan cuando la web emite avisos o detecta nuevos mensajes mientras la app está abierta o en sesión activa.</string>
+    <string name="toast_notification_test_sent">Notificación de prueba enviada</string>
+    <string name="toast_notification_permission_needed">Activa el permiso de notificaciones primero</string>
+    <string name="toast_notifications_on">Notificaciones de HomeTofy activadas</string>
+    <string name="toast_notifications_off">Notificaciones de HomeTofy pausadas</string>
+    <string name="toast_renderer_recovered">Vista recargada automáticamente</string>
+
+    <!-- Invitación con QR -->
+    <string name="menu_invite_qr">Invitar con QR</string>
+    <string name="cd_invite_qr">Invitar con código QR</string>
+    <string name="cd_qr_code">Código QR para abrir %1$s</string>
+    <string name="qr_sheet_title">Invitar a HomeTofy</string>
+    <string name="qr_sheet_subtitle">Escanea el código desde otro teléfono para abrir HomeTofy al instante.</string>
+    <string name="qr_chip_current">Página actual</string>
+    <string name="qr_card_cta">Escanea para unirte</string>
+    <string name="qr_action_share_image">Compartir imagen QR</string>
+    <string name="qr_action_copy">Copiar enlace</string>
+    <string name="qr_action_share_link">Enviar enlace</string>
+    <string name="qr_share_message">¡Únete conmigo en HomeTofy! %1$s</string>
+    <string name="qr_share_chooser">Compartir QR de HomeTofy</string>
+    <string name="qr_error_generating">No se pudo generar el código QR.</string>
+    <string name="qr_error_sharing">No se pudo compartir la imagen del QR.</string>
+    <string name="settings_invite_title">Invitar amigos con QR</string>
+    <string name="settings_invite_desc">Comparte un código escaneable de HomeTofy, Live, Watch o Social</string>
+    <string name="hub_invite_qr_button">Invitar con QR</string>
+</resources>

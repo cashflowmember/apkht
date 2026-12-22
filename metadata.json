@@ -1,0 +1,6 @@
+{
+  "name": "HomeTofy",
+  "description": "Unified Android companion app for HomeTofy bringing Live streaming, Watch videos, and Social community together with persistent sessions and native controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
